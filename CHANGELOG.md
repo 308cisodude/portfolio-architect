@@ -1,3 +1,7 @@
+## 1.66.5
+
+- Fix a DKB Gateway page crash when a FinTS refresh or account discovery is awaiting bank approval.
+
 ## 1.66.4
 
 - In Runtime health, label freshness of a retained calculation without presenting its stale providers as current warnings.

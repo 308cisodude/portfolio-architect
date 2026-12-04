@@ -1609,9 +1609,9 @@ class DKBIngressHandler(BaseHTTPRequestHandler):
             cash_policy = None
             policy_warning = '<p class="warn">Stored cash authorization is invalid; planning cash is unavailable.</p>'
         mode = cash_policy.mode if cash_policy else ""
-        control = self.app_server.csv_provider.acquisition_control
-        acquisition_mode = control.active_method
-        fints_ready = next(item.can_activate for item in control.methods
+        acquisition_control = self.app_server.csv_provider.acquisition_control
+        acquisition_mode = acquisition_control.active_method
+        fints_ready = next(item.can_activate for item in acquisition_control.methods
                            if item.method_id == MODE_FINTS)
         cap = str(cash_policy.cap_eur) if cash_policy and cash_policy.cap_eur is not None else ""
         retain = str(cash_policy.retain_eur) if cash_policy and cash_policy.retain_eur is not None else ""
@@ -1680,7 +1680,7 @@ class DKBIngressHandler(BaseHTTPRequestHandler):
                 else:
                     evidence_statuses[capability] = "usable" if usable else "not_usable"
         authority = render_acquisition_authority(
-            control, evidence_timestamps=evidence_timestamps, evidence_statuses=evidence_statuses)
+            acquisition_control, evidence_timestamps=evidence_timestamps, evidence_statuses=evidence_statuses)
         body = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portfolio Architect Gateway — DKB</title><style>
 :root{{color-scheme:dark;font-family:system-ui,sans-serif}}body{{max-width:920px;margin:1.5rem auto;padding:0 1rem;background:#111;color:#eee}}

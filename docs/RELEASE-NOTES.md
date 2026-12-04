@@ -1,6 +1,5 @@
-# Portfolio Architect v1.66.4
+# Portfolio Architect v1.66.5
 
-- Runtime health shows **Retained calculation** when PA is using its last accepted calculation. Its freshness describes that calculation. **Source unavailable** continues to name the Gateway that needs attention.
-- The DKB Gateway marks authoritative FinTS evidence **Expired** when its observation reaches 14 days. If an observation is still in range but the Gateway cannot serve the complete FinTS snapshot, its badge says **Not usable for planning**. The last published timestamps remain visible for reference.
+The DKB Gateway can display the FinTS approval form alongside the acquisition authority cards. In v1.66.4, rendering the first pending approval caused Home Assistant to show the app as unavailable. The fix covers holdings, cash and account-discovery approvals.
 
-This release changes presentation only. The FinTS authority choice, 14-day limit, cash authorization policy and no-fallback behavior remain as configured. See the [upgrade guide](UPGRADE-1.66.4.md) and replace the dashboard YAML to get the new Runtime health tile.
+See the [upgrade guide](UPGRADE-1.66.5.md).
