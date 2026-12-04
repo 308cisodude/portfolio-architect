@@ -204,3 +204,32 @@ def test_ingress_evidence_badges_follow_published_fints_expiry(monkeypatch, tmp_
         assert ">EXPIRED<" in expired
         assert 'class="pa-pill authority">fints<' in expired
         assert 'class="pa-no-fallback">none<' in expired
+
+
+@pytest.mark.parametrize("stage, action", [
+    ("holdings_pending", "complete-portfolio-approval"),
+    ("cash_pending", "complete-portfolio-approval"),
+    ("discovery_pending", "complete-account-discovery"),
+])
+def test_ingress_renders_pending_approval_and_acquisition_authority(monkeypatch, tmp_path, stage, action):
+    app = importlib.import_module(f"{NAME}.dkb_app")
+    selected, provider = _setup(tmp_path)
+    raw = _evidence(selected)
+    authority.stage_evidence(provider.evidence_file, selected, raw["holdings"], raw["cash"])
+    state = server.GatewayState(pending.build_server_config(pending.PendingAppOptions(), tmp_path), provider)
+    provider.activate_mode("fints", lambda: state.refresh(trigger="manual"))
+    controller = app.DKBProbeController(tmp_path)
+    if stage == "discovery_pending":
+        monkeypatch.setattr(controller, "account_discovery_view", lambda: ("approval_pending", [], True))
+    else:
+        monkeypatch.setattr(controller, "portfolio_refresh_state", lambda: stage)
+    handler = object.__new__(app.DKBIngressHandler)
+    handler.server = SimpleNamespace(controller=controller, csv_provider=provider,
+                                     gateway_state=state, api_token="SYNTHETIC", last_import_notice=None)
+
+    body = handler._render_page().decode()
+
+    assert f'action="{action}"' in body
+    assert 'data-capability="holdings"' in body
+    assert 'data-capability="cash"' in body
+    assert body.count(">AVAILABLE FOR PLANNING<") == 2
